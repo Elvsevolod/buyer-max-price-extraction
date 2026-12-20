@@ -8,3 +8,8 @@
 __pycache__/
 .ruff_cache/
 dist/
+
+/docs/plan.md
+/docs/experiments.md
+/docs/plan-services-086339.md
+/docs/services-research-086339.md
