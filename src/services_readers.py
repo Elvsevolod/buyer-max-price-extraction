@@ -45,7 +45,7 @@ def replace(data, number, train, seed):
     new = scores(number, train, seed)
     if number in SPANS:
         return [(r, x, new[r["chat_id"]]) for r, x, _ in data]
-    if number in MARKED:
+    if number in MARKED or number == 47:
         return [(r, new[r["chat_id"]], s) for r, _, s in data]
     raise ValueError(number)
 
