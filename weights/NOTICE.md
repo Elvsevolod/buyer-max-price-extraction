@@ -25,3 +25,7 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Эксперимент №47
+
+В [релизе deepvk-47-v1](https://github.com/Elvsevolod/buyer-max-price-extraction/releases/tag/deepvk-47-v1) опубликованы `full.pt` и `ranker.json`. Исходная модель [deepvk/RuModernBERT-base](https://huggingface.co/deepvk/RuModernBERT-base/tree/797f7ff2a4c6e873525e7c3f0a2afb5746bd226f) распространяется по Apache License 2.0. Веса всех блоков и эмбеддингов изменены при дообучении, добавлен линейный слой для выбора маркера. Текст лицензии прилагается к релизу. Порог и параметры ранжировщика получены на прогнозах обучающей части.

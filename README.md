@@ -6,25 +6,43 @@
 
 **Лучший результат на Stepik — макро-F1 0,87652 в [№47](docs/report.md#exp47).** Для Services я заменил XLM-R на полностью дообученный deepvk RuModernBERT-base. F1 категории вырос с 0,740 в первой отправке до 0,800. В [разборе четырёх отправок](docs/production.md) сравниваю скорость на CPU и объясняю, как проверил бы модель в рекомендациях.
 
-Контрольный вариант с готовыми весами — [№36](notebooks/36_data_quality.ipynb). Он объединяет XLM-R и RuBERT-tiny2, а в категории Services дополнительно сравнивает найденные суммы с вариантом `NONE`.
+## Как получить answer.csv для №47 на CPU
 
-## Как получить answer.csv на CPU для №36
-
-Понадобятся Python 3.11 и исходный `test.csv` от организаторов. Поместите файл в каталог `Данные_для_кандидатов` или измените путь в `--input`. Выполните команды из корня репозитория в терминале macOS или Linux.
+Нужны Python 3.11, Git и исходный `test.csv` от организаторов. Команды для macOS и Linux запускаются из терминала. В последней команде укажите путь к своему файлу.
 
 ```bash
+git clone https://github.com/Elvsevolod/buyer-max-price-extraction.git
+cd buyer-max-price-extraction
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python predict_full.py --input "/путь/к/test.csv"
+```
+
+**Результат — `dist/deepvk47/answer.csv`.** Для другого пути добавьте `--output answer.csv`. Обучение, GPU, аккаунт GitHub, train и val не требуются. Модель читает переписки локально.
+
+При первом запуске [загрузчик](fetch_release.py) скачивает около 1,7 ГБ. Дообученные веса deepvk и коэффициенты ранжировщика берутся из [GitHub Releases](https://github.com/Elvsevolod/buyer-max-price-extraction/releases/tag/deepvk-47-v1), базовая XLM-R и настройки токенизаторов — из закреплённых ревизий Hugging Face. Дообученные слои XLM-R и RuBERT-tiny2 входят в [репозиторий](weights/NOTICE.md). Загрузчик проверяет SHA-256 и сохраняет файлы в `.local/`. Если сеть прервётся, повторите последнюю команду. Проверенные файлы используются повторно. С полным кэшем запуск работает без интернета.
+
+Скрипт сохраняет порядок диалогов, проверяет [формат](docs/answer.md), уникальность идентификаторов и наличие каждой выданной цены в сообщении покупателя. Для исходного теста из 3 349 диалогов контрольная сумма SHA-256 файла, получившего 0,87652, равна
+
+```text
+5d2af0e3fa9c06d6a7fb57ee049be63e298db7711b3263a6e911597976f11378
+```
+
+Скрипт печатает сумму после записи файла. Она относится только к этому набору и исходному порядку строк. Проверка проводилась на CPU Mac M4 Pro. На другой платформе возможны различия вычислений с плавающей точкой.
+
+## Как повторить контрольный вариант №36
+
+В том же окружении выполните
+
+```bash
 python fetch_models.py
-python predict_listwise.py --input "Данные_для_кандидатов/test.csv"
+python predict_listwise.py --input "/путь/к/test.csv"
 mkdir -p dist/stepik
 cp dist/answer_services_listwise_filtered.csv dist/stepik/answer.csv
 ```
 
-**Результат — `dist/stepik/answer.csv`.** Файл содержит столбцы `chat_id,target_price`. Скрипт проверяет [формат](docs/answer.md), наличие одной строки на каждый `chat_id` и точное вхождение каждой выданной цены в реплику покупателя.
-
-При первой установке нужен интернет. [Загрузчик](fetch_models.py) скачивает базовую XLM-R с Hugging Face в `.local/xlm/` (около 1,1 ГБ) и проверяет SHA-256 весов. В репозиторий входят [дообученные слои XLM-R, RuBERT](weights/NOTICE.md) и [коэффициенты ранжировщика](listwise_filtered.json). Прогноз выполняется локально на CPU. Повторное обучение, `train.csv` и `val.csv` для этого не нужны. Запуск проверен на Mac M4 Pro.
+Команды оставляют результат №47 без изменений.
 
 ## Как выбрал метод
 
@@ -57,8 +75,4 @@ cp dist/answer_services_listwise_filtered.csv dist/stepik/answer.csv
 
 В [эксперименте №47](notebooks/47_deepvk_full.ipynb) заменил XLM-R для Services на deepvk RuModernBERT-base и дообучил все 22 блока. Средний F1 Services на трёх запусках составил 0,7512 против 0,7211 у №36 и 0,7259 у №38. На dev №47 получил 0,7657, на val — 0,7071. На val №38 оказался немного лучше (0,7143). На Stepik макро-F1 составил 0,87652 (Goods 0,922, Realty 0,874, Services 0,800, Transport 0,910).
 
-Для [воспроизведения №47](docs/report.md#exp47) потребуется обучить модель. В репозитории есть код обучения и экспорта. Полные веса deepvk (568 МиБ) хранятся локально. После обучения и выполнения ноутбука команда ниже сохраняет отдельный ответ №47 в `dist/deepvk47/answer.csv`. Входной файл №36 остаётся без изменений.
-
-```bash
-python predict_full.py --input "Данные_для_кандидатов/test.csv" --baseline dist/stepik/answer.csv
-```
+[Подробная инструкция по обучению №47](docs/report.md#exp47) нужна для повтора исследования. Режим `predict_full.py --baseline` использует локально обученные веса и CSV №36. Для воспроизведения отправленного ответа используйте команду в начале README без `--baseline`.

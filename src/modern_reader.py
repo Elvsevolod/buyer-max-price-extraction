@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.nn.utils.rnn import pad_sequence
-from transformers import AutoModel, AutoTokenizer, PreTrainedTokenizerFast
+from transformers import AutoConfig, AutoModel, AutoTokenizer, PreTrainedTokenizerFast
 
 from fetch_readers import verify
 from src.neural import Reader
@@ -59,12 +59,17 @@ def backbone(path):
 class ModernReader(Reader):
     """Reuse the original window decoder. Cache only frozen, unlabelled features."""
 
-    def __init__(self, number):
+    def __init__(self, number, *, config_dir=None):
         nn.Module.__init__(self)
         name, self.mode = EXPERIMENTS[number]
-        path = verify(name)
+        path = verify(name) if config_dir is None else config_dir
         self.tokenizer = tokenizer(path)
-        self.encoder = backbone(path)
+        if config_dir is None:
+            self.encoder = backbone(path)
+        else:
+            # The full checkpoint supplies every tensor, including the embeddings.
+            config = AutoConfig.from_pretrained(path, local_files_only=True)
+            self.encoder = AutoModel.from_config(config, attn_implementation="eager")
         last = self.encoder.layers.pop(-1)
         assert last.attn.local_attention == (-1, -1)
         self.head = nn.ModuleDict(

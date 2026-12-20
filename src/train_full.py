@@ -11,15 +11,13 @@ from transformers import get_linear_schedule_with_warmup
 
 from src.data import read, split
 from src.modern_reader import ROOT, ModernReader
-from src.services_cv import partitions, runs
-from src.train_modern import examples
 
 DIR = ROOT / "47"
 
 
 class FullReader(ModernReader):
-    def __init__(self):
-        super().__init__(44)
+    def __init__(self, *, config_dir=None):
+        super().__init__(44, config_dir=config_dir)
         self.encoder.requires_grad_(True)
 
     def features(self, windows, device):
@@ -31,10 +29,10 @@ class FullReader(ModernReader):
         return self.encoder(ids, attention_mask=ids.ne(pad)).last_hidden_state
 
     @classmethod
-    def load_cpu(cls):
-        model = cls()
+    def load_cpu(cls, folder=DIR, *, config_dir=None):
+        model = cls(config_dir=config_dir)
         model.load_state_dict(
-            torch.load(DIR / "full.pt", map_location="cpu", weights_only=True)
+            torch.load(folder / "full.pt", map_location="cpu", weights_only=True)
         )
         return model.eval()
 
@@ -108,6 +106,9 @@ def fit(model, items, device, seed):
 
 
 def generate(seeds=(42, 17, 73)):
+    from src.services_cv import partitions, runs
+    from src.train_modern import examples
+
     torch.set_num_threads(5)
     DIR.mkdir(exist_ok=True, parents=True)
     jobs = [(t, s) for s in seeds for t in runs() if s == 42 or len(t) == 2]
