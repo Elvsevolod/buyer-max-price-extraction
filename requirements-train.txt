@@ -1,0 +1,6 @@
+-r requirements.txt
+scikit-learn==1.8.0
+catboost==1.2.10
+ipykernel==7.3.0
+nbformat==5.11.1
+jupyterlab==4.6.3

@@ -1,0 +1,10 @@
+Данные_для_кандидатов/
+*.csv
+.idea/
+.DS_Store
+.venv/
+.local/
+.ipynb_checkpoints/
+__pycache__/
+.ruff_cache/
+dist/
